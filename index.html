@@ -1,373 +1,95 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f4">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="PTE WE">
-  <meta name="description" content="PTE Write Essay daily practice, timer and local writing journal.">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
-  <title>PTE WE Master</title>
-  <style>
-    :root{--bg:#f6f7f4;--paper:#fff;--ink:#17211d;--muted:#68756e;--line:#e4e9e4;--green:#245b48;--green2:#e8f1eb;--gold:#b88742;--shadow:0 12px 34px rgba(26,48,36,.07);--radius:22px}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;line-height:1.55}
-    button,textarea{font:inherit}
-    button{cursor:pointer}
-    .shell{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
-    header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 20px}
-    .brand{display:flex;align-items:center;gap:11px}
-    .brand-mark{width:42px;height:42px;border-radius:14px;background:#214f40;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;letter-spacing:-1px}
-    .brand-name{font-weight:800;font-size:17px;letter-spacing:-.4px}
-    .brand-sub{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-    .offline{font-size:11px;color:var(--green);background:var(--green2);padding:6px 10px;border-radius:999px}
-    .hero{background:linear-gradient(135deg,#1f4b3d,#326b55);color:#fff;border-radius:26px;padding:23px 22px 21px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-    .hero:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-54px;top:-82px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025)}
-    .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.72);font-weight:700}
-    h1{font-size:25px;line-height:1.2;margin:9px 0 8px;letter-spacing:-.7px}
-    .hero p{margin:0;color:rgba(255,255,255,.82);font-size:13px;max-width:440px}
-    .hero-stats{display:flex;gap:20px;margin-top:19px}
-    .hero-stat strong{display:block;font-size:19px;line-height:1.1}
-    .hero-stat span{font-size:11px;color:rgba(255,255,255,.72)}
-    .tabs{display:flex;gap:7px;background:#e9ede8;padding:5px;border-radius:14px;margin:18px 0}
-    .tab{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 8px;color:#647169;font-weight:700;font-size:13px}
-    .tab.active{background:#fff;color:var(--green);box-shadow:0 2px 8px rgba(25,49,35,.07)}
-    .panel{display:block}
-    .panel[hidden]{display:none}
-    .section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 10px}
-    .section-head h2{font-size:16px;margin:0;letter-spacing:-.2px}
-    .section-head small{font-size:11px;color:var(--muted)}
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:13px}
-    .tag{display:inline-flex;align-items:center;background:#f2f5f1;color:#4e6658;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700}
-    .question{font-size:17px;line-height:1.48;font-weight:700;margin:12px 0 9px;letter-spacing:-.25px}
-    .hint{font-size:12px;color:var(--muted);margin:0}
-    .btn{border:0;border-radius:13px;padding:12px 16px;font-weight:750;font-size:13px;transition:transform .12s,opacity .12s}
-    .btn:active{transform:scale(.98)}
-    .btn-primary{background:var(--green);color:#fff}
-    .btn-soft{background:var(--green2);color:var(--green)}
-    .btn-plain{background:#f1f3f0;color:#526057}
-    .btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-    .btn-row .btn{flex:1;min-width:115px}
-    .timer-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .timer{font-size:28px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}
-    .timer-label{font-size:11px;color:var(--muted)}
-    .timer-actions{display:flex;gap:7px}
-    .timer-actions .btn{padding:9px 12px}
-    .write-area{width:100%;min-height:260px;border:1px solid #dfe6df;border-radius:15px;padding:15px;background:#fcfdfb;color:var(--ink);font-size:15px;line-height:1.7;resize:vertical;outline:none}
-    .write-area:focus{border-color:#7ea48c;box-shadow:0 0 0 3px rgba(64,126,88,.1)}
-    .editor-meta{display:flex;justify-content:space-between;gap:10px;margin:9px 2px 0;color:var(--muted);font-size:11px}
-    .editor-meta strong{color:var(--green)}
-    .outline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-    .outline-item{background:#f7f9f6;border-radius:13px;padding:11px}
-    .outline-item b{display:block;color:var(--green);font-size:12px;margin-bottom:4px}
-    .outline-item span{font-size:11px;color:#657269}
-    .checklist{display:grid;gap:9px}
-    .check{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:#526057}
-    .check input{accent-color:var(--green);margin-top:3px}
-    .notice{background:#fff8eb;border:1px solid #f0e4cc;color:#775b2e;border-radius:13px;padding:11px 12px;font-size:11px;margin-top:12px}
-    .phrase{padding:13px 0;border-bottom:1px solid var(--line)}
-    .phrase:last-child{border-bottom:0;padding-bottom:0}
-    .phrase b{display:block;font-size:12px;color:var(--green);margin-bottom:4px}
-    .phrase p{font-size:13px;margin:0}
-    .phrase small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-    .history-item{border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:10px;background:#fff}
-    .history-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
-    .history-title{font-size:13px;font-weight:750}
-    .history-date{font-size:10px;color:var(--muted)}
-    .history-preview{font-size:11px;color:var(--muted);margin:8px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .history-actions{display:flex;gap:7px}
-    .history-actions button{font-size:11px;padding:7px 10px}
-    .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
-    .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1d3027;color:#fff;padding:10px 15px;border-radius:999px;font-size:12px;box-shadow:var(--shadow);transition:all .2s;z-index:5;white-space:nowrap}
-    .toast.show{opacity:1;transform:translate(-50%,0)}
-    footer{text-align:center;color:#929c95;font-size:10px;padding:16px 0 0}
-    @media(min-width:600px){.shell{padding-left:24px;padding-right:24px}.hero{padding:28px}.question{font-size:19px}.write-area{min-height:320px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PTE WE Pocket">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>PTE WE Pocket</title>
+<style>
+:root{--bg:#f5f7f4;--paper:#fff;--ink:#1b2922;--muted:#6c7971;--line:#e3e9e3;--green:#285c48;--green2:#eaf2ec;--gold:#b88945;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",Arial,sans-serif;line-height:1.55}
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:780px;margin:0 auto;padding:calc(15px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:5px 3px 16px}.brand{display:flex;gap:10px;align-items:center}.mark{width:40px;height:40px;border-radius:13px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:850}.brand b{font-size:17px;display:block}.brand small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.pill{font-size:10px;padding:5px 9px;border-radius:99px;background:var(--green2);color:var(--green);font-weight:700}
+.hero{background:linear-gradient(135deg,#214c3c,#39745a);color:white;border-radius:23px;padding:20px;margin-bottom:15px}.hero small{color:#d8e6dc;letter-spacing:.12em;font-size:10px;font-weight:700}.hero h1{font-size:24px;line-height:1.22;margin:7px 0}.hero p{font-size:12px;color:#e0ebe3;margin:0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#e8ede8;border-radius:14px;padding:5px;position:sticky;top:0;z-index:5}.tab{border:0;background:transparent;border-radius:10px;padding:11px 4px;color:#65746a;font-size:12px;font-weight:800}.tab.active{background:white;color:var(--green);box-shadow:0 2px 8px #183b2710}
+.panel{display:none}.panel.active{display:block}.intro{font-size:12px;color:var(--muted);margin:14px 2px}.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin:10px 0}.card h2{font-size:16px;margin:0 0 6px}.card h3{font-size:14px;margin:0 0 6px}.muted{font-size:11px;color:var(--muted)}.label{display:block;color:var(--green);font-size:10px;font-weight:850;letter-spacing:.05em;margin:13px 0 4px}.en{font-size:13px;line-height:1.65;background:#f7f9f6;border-radius:11px;padding:10px;white-space:pre-wrap}.zh{font-size:11px;color:var(--muted);margin-top:5px}.tag{display:inline-block;background:var(--green2);color:var(--green);font-size:10px;padding:4px 8px;border-radius:99px;margin:2px 4px 2px 0;font-weight:700}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.btn{border:0;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:750;background:var(--green2);color:var(--green)}.btn.dark{background:var(--green);color:white}.search{width:100%;border:1px solid var(--line);background:white;border-radius:12px;padding:11px 13px;outline:none;font-size:13px;margin:8px 0}.filters{display:flex;gap:6px;overflow:auto;padding:3px 0 8px}.filters button{border:1px solid var(--line);background:white;border-radius:99px;padding:7px 10px;white-space:nowrap;font-size:10px;color:#607067}.filters button.active{background:var(--green);border-color:var(--green);color:white}.template-tabs{display:flex;gap:6px;overflow:auto;margin:13px 0 8px}.template-tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:11px;color:#58685e}.template-tabs button.active{background:var(--green2);border-color:#c9dbce;color:var(--green);font-weight:800}.section-title{font-size:15px;font-weight:850;margin:18px 2px 6px}.summary{background:#fff8ea;border:1px solid #f1e6d0;color:#72562c;border-radius:11px;padding:10px;font-size:11px;margin:10px 0}.item{background:white;border:1px solid var(--line);border-radius:15px;padding:13px;margin:8px 0}.item h3{font-size:13px;margin:0}.item p{font-size:12px;margin:6px 0 0}.question{font-size:13px;font-weight:750;line-height:1.55;margin:8px 0}.outline{font-size:12px;margin:7px 0}.outline b{color:var(--green)}.count{font-size:10px;color:var(--muted);margin:7px 2px}.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}.foot{text-align:center;color:#98a39b;font-size:10px;padding:18px 0}
+@media(min-width:600px){.shell{padding-left:22px;padding-right:22px}.hero{padding:25px}.hero h1{font-size:27px}}
+</style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div class="brand">
-        <div class="brand-mark">WE</div>
-        <div><div class="brand-name">PTE WE Master</div><div class="brand-sub">Write Essay · Daily Practice</div></div>
-      </div>
-      <div class="offline" id="connectionState">随时可练</div>
-    </header>
+<div class="shell">
+<header><div class="brand"><div class="mark">WE</div><div><b>PTE WE Pocket</b><small>Writing knowledge in your pocket</small></div></div><span class="pill">WE ONLY</span></header>
+<section class="hero"><small>READ · REMEMBER · APPLY</small><h1>把写作框架和素材，装进口袋。</h1><p>不需要在这里写作文。随时查模板、背句子、找观点、看题目思路。</p></section>
+<nav class="tabs"><button class="tab active" data-tab="templates">1 模板句型</button><button class="tab" data-tab="ideas">2 主题素材</button><button class="tab" data-tab="questions">3 题库思路</button></nav>
 
-    <section class="hero">
-      <div class="eyebrow">One focused task a day</div>
-      <h1>每天一篇，把写作练稳。</h1>
-      <p>不用自己找题。按步骤完成一篇，再把作文交给老师批改。</p>
-      <div class="hero-stats">
-        <div class="hero-stat"><strong>20 min</strong><span>建议限时</span></div>
-        <div class="hero-stat"><strong>200–300</strong><span>目标词数</span></div>
-        <div class="hero-stat"><strong>4 parts</strong><span>清晰段落</span></div>
-      </div>
-    </section>
+<section class="panel active" id="templates">
+<p class="intro">先判断题型，再套对应结构。下面是三大框架；每类都包含识别方式、四段模板和常用变体。</p>
+<div class="template-tabs" id="templateTabs"></div><div id="templateView"></div>
+<div class="section-title">通用连接句 · 建议熟记</div><div id="sentenceList"></div>
+<div class="summary">记忆原则：背“段落功能 + 句型骨架”，不要整篇机械套用。方括号内容必须根据题目替换。</div>
+</section>
 
-    <nav class="tabs" aria-label="主导航">
-      <button class="tab active" data-tab="practice">今日练习</button>
-      <button class="tab" data-tab="framework">写作框架</button>
-      <button class="tab" data-tab="history">练习记录</button>
-    </nav>
+<section class="panel" id="ideas">
+<p class="intro">四大主题素材库。每条都按 Point → Why → Example → Reusable sentence 整理，优先记英文句子，不必死背长篇例子。</p>
+<input class="search" id="ideaSearch" placeholder="搜索主题 / 观点 / 英文关键词…">
+<div class="filters" id="ideaFilters"></div><div class="count" id="ideaCount"></div><div id="ideaList"></div>
+</section>
 
-    <main id="practice" class="panel">
-      <div class="section-head"><h2>今天只做这一题</h2><small id="dayLabel">Daily practice</small></div>
-      <section class="card">
-        <span class="tag" id="topicTag">Topic</span>
-        <div class="question" id="promptQuestion"></div>
-        <p class="hint" id="promptHint"></p>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="startWriting">开始写作</button>
-          <button class="btn btn-plain" id="nextPrompt">换一道题</button>
-        </div>
-      </section>
-
-      <div class="section-head"><h2>20 分钟计时</h2><small>先完成，不要反复修改</small></div>
-      <section class="card">
-        <div class="timer-row">
-          <div><div class="timer" id="timer">20:00</div><div class="timer-label" id="timerStatus">准备开始</div></div>
-          <div class="timer-actions">
-            <button class="btn btn-soft" id="timerToggle">开始</button>
-            <button class="btn btn-plain" id="timerReset">重置</button>
-          </div>
-        </div>
-      </section>
-
-      <div class="section-head"><h2>写下你的作文</h2><small>自动保存在本机</small></div>
-      <section class="card">
-        <textarea class="write-area" id="essay" placeholder="Write your essay in English here...&#10;&#10;Introduction&#10;&#10;Body paragraph 1&#10;&#10;Body paragraph 2&#10;&#10;Conclusion"></textarea>
-        <div class="editor-meta"><span><strong id="wordCount">0</strong> words · 目标 200–300</span><span id="saveStatus">本机自动保存</span></div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="saveEssay">保存本次练习</button>
-          <button class="btn btn-soft" id="copyForMarking">复制给老师批改</button>
-        </div>
-        <div class="notice">提醒：先保证观点清楚、段落完整和语法准确。不要为了凑词数写复杂句。</div>
-      </section>
-
-      <div class="section-head"><h2>提交前检查</h2><small>逐项确认</small></div>
-      <section class="card checklist">
-        <label class="check"><input type="checkbox"> 我在开头明确表达了立场。</label>
-        <label class="check"><input type="checkbox"> 两个主体段各有一个清楚的中心观点。</label>
-        <label class="check"><input type="checkbox"> 每个观点都有解释或具体例子。</label>
-        <label class="check"><input type="checkbox"> 结尾回应了题目，没有引入新观点。</label>
-        <label class="check"><input type="checkbox"> 检查了主谓一致、时态、拼写和标点。</label>
-      </section>
-    </main>
-
-    <main id="framework" class="panel" hidden>
-      <div class="section-head"><h2>四段式写作框架</h2><small>先稳定结构，再提升语言</small></div>
-      <section class="card">
-        <div class="outline">
-          <div class="outline-item"><b>01 · Introduction</b><span>改写题目 + 明确立场</span></div>
-          <div class="outline-item"><b>02 · Body 1</b><span>理由一 + 解释 + 例子</span></div>
-          <div class="outline-item"><b>03 · Body 2</b><span>理由二 + 解释 + 例子</span></div>
-          <div class="outline-item"><b>04 · Conclusion</b><span>总结两点 + 重申立场</span></div>
-        </div>
-        <div class="notice">不要整篇背模板。只借用段落逻辑和少量连接表达，内容必须紧扣题目。</div>
-      </section>
-      <div class="section-head"><h2>可直接练习的句型</h2><small>用准确的简单句</small></div>
-      <section class="card">
-        <div class="phrase"><b>Introduction · 表达立场</b><p>It is often argued that [topic]. I believe that [your position] because [reason one] and [reason two].</p><small>题目改写后，直接说你的观点。</small></div>
-        <div class="phrase"><b>Body paragraph · 提出理由</b><p>One important reason is that [main idea]. This is because [explanation]. For example, [specific example].</p><small>一个主体段只讲一个主要理由。</small></div>
-        <div class="phrase"><b>Body paragraph · 补充理由</b><p>Another point worth considering is that [second idea]. As a result, [impact or consequence].</p><small>第二段不要重复第一段的意思。</small></div>
-        <div class="phrase"><b>Conclusion · 总结</b><p>In conclusion, I remain convinced that [your position], as [reason one] and [reason two].</p><small>不要在结尾加入新的论点。</small></div>
-      </section>
-      <div class="section-head"><h2>你的固定写作流程</h2><small>每篇都照做</small></div>
-      <section class="card checklist">
-        <div class="check">1. 读题，圈出主题和要求你讨论的对象。</div>
-        <div class="check">2. 用两句话确定立场和两个理由。</div>
-        <div class="check">3. 按四段结构写完，不要中途反复改句子。</div>
-        <div class="check">4. 检查语法、拼写、词数和段落衔接。</div>
-        <div class="check">5. 复制作文给老师，按反馈修改下一篇。</div>
-      </section>
-    </main>
-
-    <main id="history" class="panel" hidden>
-      <div class="section-head"><h2>我的练习记录</h2><small>只保存在当前手机 / 浏览器</small></div>
-      <div id="historyList"></div>
-    </main>
-
-    <footer>Independent practice tool · Your writing stays on this device</footer>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    const prompts = [
-      {id:"education",topic:"Education",question:"Some people believe that schools should focus on academic subjects, while others think practical skills are equally important. Discuss both views and give your own opinion.",hint:"提示：比较学术知识与生活 / 工作技能，最后明确你的立场。"},
-      {id:"technology",topic:"Technology",question:"Do you think the development of technology has made people's lives more complicated than in the past? Give reasons and examples to support your answer.",hint:"提示：考虑便利性、信息压力和人际沟通。"},
-      {id:"environment",topic:"Environment",question:"Some people think that individuals can do little to improve the environment and that only governments and large companies can make a difference. To what extent do you agree or disagree?",hint:"提示：讨论个人行为与制度性措施的作用。"},
-      {id:"work",topic:"Work",question:"Many people prefer to work for themselves rather than for a company. What are the advantages and disadvantages of being self-employed?",hint:"提示：考虑自主性、收入稳定性和责任。"},
-      {id:"transport",topic:"Transport",question:"Some people believe governments should invest more money in public transport rather than building new roads. To what extent do you agree or disagree?",hint:"提示：考虑交通效率、成本、环境和地区需求。"},
-      {id:"health",topic:"Health",question:"Some people believe that improving public health is the responsibility of governments, while others think individuals should be responsible for their own health. Discuss both views and give your opinion.",hint:"提示：讨论公共政策、个人选择和共同责任。"},
-      {id:"media",topic:"Media",question:"Do the advantages of social media outweigh the disadvantages? Support your answer with reasons and relevant examples.",hint:"提示：考虑信息交流、社交联系、隐私和错误信息。"},
-      {id:"cities",topic:"Society",question:"In many cities, the quality of life is decreasing. What do you think are the main causes, and what measures could be taken to solve this problem?",hint:"提示：可以从住房、交通、污染和公共设施展开。"}
-    ];
-    const $ = function(id){return document.getElementById(id);};
-    const storage = {
-      get:function(key,fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback;}catch(e){return fallback;}},
-      set:function(key,value){localStorage.setItem(key,JSON.stringify(value));}
-    };
-    let dayNumber = Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-new Date(2026,11,17).getTime())/86400000));
-    let promptIndex = dayNumber % prompts.length;
-    let drafts = storage.get("ptewe-drafts",{});
-    let history = storage.get("ptewe-history",[]);
-    let remaining = 1200;
-    let endAt = 0;
-    let timerInterval = null;
-    let running = false;
-    let toastTimer = null;
-
-    function currentPrompt(){return prompts[promptIndex];}
-    function wordTotal(text){const words=text.trim().match(/\b[\w’'-]+\b/g);return words?words.length:0;}
-    function showToast(message){
-      $("toast").textContent=message;
-      $("toast").classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer=setTimeout(function(){$("toast").classList.remove("show");},2200);
-    }
-    function renderPrompt(){
-      const p=currentPrompt();
-      $("topicTag").textContent=p.topic;
-      $("promptQuestion").textContent=p.question;
-      $("promptHint").textContent=p.hint;
-      $("dayLabel").textContent="第 "+(dayNumber+1)+" 天";
-      $("essay").value=drafts[p.id]||"";
-      updateWordCount();
-      $("saveStatus").textContent="本机自动保存";
-    }
-    function updateWordCount(){
-      const count=wordTotal($("essay").value);
-      $("wordCount").textContent=count;
-      $("wordCount").style.color=count>=200&&count<=300?"#245b48":count>300?"#b36b35":"#245b48";
-    }
-    function setTimerDisplay(){
-      const mins=Math.floor(remaining/60);
-      const secs=remaining%60;
-      $("timer").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
-      $("timerStatus").textContent=running?"计时进行中":remaining===0?"时间结束":remaining===1200?"准备开始":"已暂停";
-      $("timerToggle").textContent=running?"暂停":"继续";
-    }
-    function stopTimer(){
-      running=false;
-      if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
-      setTimerDisplay();
-    }
-    function tick(){
-      remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));
-      if(remaining===0){stopTimer();showToast("20 分钟结束。保存作文并提交批改。");}
-      else setTimerDisplay();
-    }
-    function startTimer(){
-      if(running){stopTimer();return;}
-      if(remaining===0)remaining=1200;
-      running=true;
-      endAt=Date.now()+remaining*1000;
-      timerInterval=setInterval(tick,250);
-      setTimerDisplay();
-    }
-    function saveDraft(){
-      drafts[currentPrompt().id]=$("essay").value;
-      storage.set("ptewe-drafts",drafts);
-      $("saveStatus").textContent="已自动保存";
-    }
-    function saveEssay(){
-      const text=$("essay").value.trim();
-      if(!text){showToast("先写一点内容，再保存。");return;}
-      const item={id:Date.now(),topic:currentPrompt().topic,question:currentPrompt().question,essay:text,words:wordTotal(text),savedAt:new Date().toISOString()};
-      history.unshift(item);
-      history=history.slice(0,40);
-      storage.set("ptewe-history",history);
-      saveDraft();
-      renderHistory();
-      showToast("本次练习已保存到手机。");
-    }
-    function markingPrompt(){
-      return "I am preparing for PTE Academic Write Essay. Please act as my strict but supportive PTE writing coach. Assess the essay using the PTE Write Essay criteria: Content, Form, Development/Structure/Coherence, Grammar, General Linguistic Range, Vocabulary, and Spelling. Give an estimated score out of 90, clearly noting that it is not an official score. Be specific and do not inflate the score.\\n\\nTASK:\\n"+currentPrompt().question+"\\n\\nMY ESSAY:\\n"+$("essay").value.trim()+"\\n\\nPlease respond in this order: (1) estimated overall score and criterion-level feedback; (2) the three most important errors holding my score back; (3) sentence-by-sentence corrections with brief explanations; (4) a corrected version that keeps my original ideas and uses natural, accurate English; (5) three specific things I should practise in my next essay. Explain in Chinese, but keep corrected English examples in English. Do not replace my essay with an unrelated high-level sample.";
-    }
-    async function copyForMarking(){
-      if(!$("essay").value.trim()){showToast("先写完作文，再复制批改指令。");return;}
-      saveDraft();
-      const text=markingPrompt();
-      try{
-        await navigator.clipboard.writeText(text);
-        showToast("批改指令和作文已复制，打开 ChatGPT 粘贴即可。");
-      }catch(e){
-        const temp=document.createElement("textarea");
-        temp.value=text;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        temp.remove();
-        showToast("已复制。打开 ChatGPT 粘贴即可。");
-      }
-    }
-    function renderHistory(){
-      const host=$("historyList");
-      if(!history.length){host.innerHTML='<div class="card empty">还没有保存的作文。完成第一次练习后，这里会留下记录。</div>';return;}
-      host.innerHTML=history.map(function(item){
-        const date=new Date(item.savedAt).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-        const preview=item.essay.replace(/</g,"&lt;").replace(/>/g,"&gt;");
-        const topic=item.topic.replace(/</g,"&lt;");
-        return '<article class="history-item"><div class="history-top"><div class="history-title">'+topic+' · '+item.words+' words</div><div class="history-date">'+date+'</div></div><div class="history-preview">'+preview+'</div><div class="history-actions"><button class="btn btn-soft" data-restore="'+item.id+'">恢复到编辑器</button><button class="btn btn-plain" data-delete="'+item.id+'">删除</button></div></article>';
-      }).join("");
-    }
-    function showTab(tab){
-      document.querySelectorAll(".tab").forEach(function(btn){btn.classList.toggle("active",btn.dataset.tab===tab);});
-      ["practice","framework","history"].forEach(function(id){$(id).hidden=id!==tab;});
-      if(tab==="history")renderHistory();
-    }
-
-    document.querySelectorAll(".tab").forEach(function(btn){btn.addEventListener("click",function(){showTab(btn.dataset.tab);});});
-    $("essay").addEventListener("input",function(){updateWordCount();saveDraft();});
-    $("startWriting").addEventListener("click",function(){
-      $("essay").focus();
-      $("essay").scrollIntoView({behavior:"smooth",block:"center"});
-      if(!running&&remaining===1200)startTimer();
-    });
-    $("nextPrompt").addEventListener("click",function(){
-      saveDraft();
-      promptIndex=(promptIndex+1)%prompts.length;
-      renderPrompt();
-      showToast("已切换题目，原来的草稿仍会保留。");
-    });
-    $("timerToggle").addEventListener("click",startTimer);
-    $("timerReset").addEventListener("click",function(){stopTimer();remaining=1200;setTimerDisplay();});
-    $("saveEssay").addEventListener("click",saveEssay);
-    $("copyForMarking").addEventListener("click",copyForMarking);
-    $("historyList").addEventListener("click",function(event){
-      const restore=event.target.closest("[data-restore]");
-      const remove=event.target.closest("[data-delete]");
-      if(restore){
-        const item=history.find(function(x){return String(x.id)===restore.dataset.restore;});
-        if(item){
-          const match=prompts.findIndex(function(p){return p.question===item.question;});
-          if(match>=0)promptIndex=match;
-          renderPrompt();
-          $("essay").value=item.essay;
-          saveDraft();
-          showTab("practice");
-          showToast("已恢复这篇作文，可以继续修改。");
-        }
-      }
-      if(remove){
-        history=history.filter(function(x){return String(x.id)!==remove.dataset.delete;});
-        storage.set("ptewe-history",history);
-        renderHistory();
-        showToast("记录已删除。");
-      }
-    });
-    window.addEventListener("online",function(){$("connectionState").textContent="在线";});
-    window.addEventListener("offline",function(){$("connectionState").textContent="离线可用";});
-    $("connectionState").textContent=navigator.onLine?"随时可练":"离线可用";
-    renderPrompt();
-    renderHistory();
-    setTimerDisplay();
-    if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}
-  </script>
-</body>
-</html>
+<section class="panel" id="questions">
+<p class="intro">按四大主题整理的40道练习 / 预测风格题目。每题附题型、立场建议和两个主体段思路。它是精选学习题库，不代表 Pearson 官方完整题库或实时预测名单。</p>
+<input class="search" id="questionSearch" placeholder="搜索题目关键词…">
+<div class="filters" id="questionFilters"></div><div class="count" id="questionCount"></div><div id="questionList"></div>
+</section>
+<footer>Use simple, accurate English. Answer every part of the question.</footer>
+</div>
+<script>
+const templates=[{"id":"opinion","name":"观点 / 选择 / 建议题","en":"Opinion · Choice · Recommendation","recognise":"To what extent do you agree or disagree? · Do you agree or disagree? · Which option do you prefer? · What should people/governments do?","summary":"先直接回答题目，再用两个理由支撑。选择题要明确选 A 还是 B；建议题要明确提出措施。","sections":[["Introduction · 表明立场","People have different views on whether [TOPIC]. I believe that [YOUR POSITION], mainly because [REASON 1] and [REASON 2].","开头必须回答题目，不要只说“这是一个有争议的话题”。"],["Body 1 · 理由一","The first reason is that [REASON 1]. This is important because [EXPLANATION]. For example, [SPECIFIC EXAMPLE]. As a result, [RESULT].","一个观点 + 为什么 + 例子 + 结果。"],["Body 2 · 理由二","Another important reason is that [REASON 2]. In addition, [EXPLANATION]. For instance, [SPECIFIC EXAMPLE]. This can [RESULT].","第二段提供不同理由，不要重复第一段。"],["Conclusion · 重申立场","In conclusion, I believe that [YOUR POSITION]. The main reasons are [REASON 1] and [REASON 2].","结尾与开头立场一致。"]],"variants":[["Agree / Disagree","I largely agree/disagree that [STATEMENT] because [REASON 1] and [REASON 2].","如果只同意一部分，可用 I partly agree；全文要保持一致。"],["Choice · 二选一","When choosing between [A] and [B], I would prefer [A]. This is mainly because [REASON 1] and [REASON 2].","主体段可写所选方案的两个好处，或比较两者在关键方面的差异。"],["Recommendation · 建议措施","I would recommend that [PERSON/GOVERNMENT/ORGANISATION] [ACTION], as this could [BENEFIT 1] and [BENEFIT 2].","建议题要写清楚谁采取什么行动，以及预期效果。"]]},{"id":"discussion","name":"双边讨论 / 优缺点题","en":"Discuss Both Views · Advantages & Disadvantages","recognise":"Discuss both views and give your own opinion. · What are the advantages and disadvantages? · Do the advantages outweigh the disadvantages?","summary":"两边都要回答。Discuss both views 要解释两种观点；Advantages/Disadvantages 要分别分析优点和缺点。Outweigh 题必须判断哪边更重要。","sections":[["Introduction · 引出双方","People have different opinions about [TOPIC]. Some believe that [VIEW A], while others argue that [VIEW B]. I believe that [YOUR POSITION].","Discuss both views 必须点出两方；Outweigh 题要在开头表明判断。"],["Body 1 · 第一方 / 优点","On the one hand, [VIEW A / ADVANTAGE] can be beneficial because [EXPLANATION]. For example, [SPECIFIC EXAMPLE]. This may lead to [RESULT].","解释第一方观点或主要优点。"],["Body 2 · 第二方 / 缺点","On the other hand, [VIEW B / DISADVANTAGE] should also be considered. This is because [EXPLANATION]. For instance, [SPECIFIC EXAMPLE]. However, I believe [YOUR EVALUATION].","解释另一方；Discuss both views 要体现自己的判断。"],["Conclusion · 综合判断","In conclusion, both sides have their own merits. However, I believe that [YOUR POSITION] because [KEY REASON].","如果题目问 outweigh，明确写 advantages outweigh disadvantages，或反过来。"]],"variants":[["Discuss Both Views","Some people argue that [VIEW A], whereas others believe that [VIEW B]. This essay will discuss both perspectives before explaining why I support [YOUR VIEW].","两个主体段分别讨论 View A 和 View B；自己的立场不能缺席。"],["Advantages & Disadvantages","[TOPIC] has both benefits and drawbacks. The main advantages are [ADVANTAGE], while the key disadvantages include [DISADVANTAGE].","题目只要求列优缺点时，客观分析两边即可；若问 outweigh，则必须给出明确结论。"],["Outweigh","Although [TOPIC] has some disadvantages, I believe its advantages are more significant because [REASON 1] and [REASON 2].","可以承认较弱的一方，但论证重点要放在你认为更重要的一方。"]]},{"id":"problem","name":"原因 / 问题 / 解决方案 / 双问题题","en":"Causes · Problems · Solutions · Two-part Questions","recognise":"What are the causes/reasons? · What problems/effects does this cause? · What measures/solutions can be taken? · Why...? What should be done?","summary":"先拆解题目到底问了哪两个问题。通常主体段一回答第一个问题，主体段二回答第二个问题。","sections":[["Introduction · 说明任务","[ISSUE] has become an increasingly important concern. This essay will examine [PART 1 OF THE QUESTION] and discuss [PART 2 OF THE QUESTION].","不要写空泛背景；直接点出本文会回答的两个方面。"],["Body 1 · 回答第一问","One major [CAUSE / PROBLEM / REASON] is [MAIN POINT]. This is because [EXPLANATION]. For example, [SPECIFIC EXAMPLE]. Consequently, [EFFECT].","第一段必须真正回答题目第一问。"],["Body 2 · 回答第二问","A practical way to address this issue is to [SOLUTION / ACTION]. This would [EXPLANATION]. For instance, [SPECIFIC EXAMPLE]. Therefore, [EXPECTED RESULT].","如果第二问不是解决方案，就按第二问本身回答，不要硬塞 solution。"],["Conclusion · 总结答案","In conclusion, [SHORT ANSWER TO PART 1], while [SHORT ANSWER TO PART 2]. A balanced and practical approach is likely to be the most effective.","结尾分别回应题目的两个要求。"]],"variants":[["Causes & Effects","Several factors contribute to [ISSUE]. The main causes include [CAUSE 1] and [CAUSE 2], which can lead to [EFFECT].","主体段一集中写原因，主体段二集中写影响；如果题目只问原因，别擅自扩写解决方案。"],["Problems & Solutions","[ISSUE] can create several problems, particularly [PROBLEM 1]. To address this, [PERSON/GOVERNMENT] should [SOLUTION].","主体段一说明问题及影响，主体段二提出可执行措施。"],["Two-part Question","There are several reasons why [SITUATION]. This essay will first explain [QUESTION 1] and then consider [QUESTION 2].","把题目中的两个问号拆开，每个主体段对应一个问题。"]]}];
+const sentences=[["表达立场","I firmly believe that…","我坚信……"],["表达部分同意","I partly agree with this view because…","我部分同意这一观点，因为……"],["提出观点","One important consideration is that…","一个重要的考虑因素是……"],["补充理由","Another key point is that…","另一个关键点是……"],["解释原因","This is mainly because…","这主要是因为……"],["举例","For example, …","例如……"],["举例","A good example of this is…","一个很好的例子是……"],["说明结果","As a result, …","因此 / 结果是……"],["说明影响","This can have a positive impact on…","这会对……产生积极影响。"],["对比","In contrast, …","相比之下……"],["让步","Although this approach has some limitations, …","尽管这种方法有一些局限……"],["提出措施","One practical measure would be to…","一个可行的措施是……"],["强调重要性","This is particularly important for…","这对……尤其重要。"],["总结","For these reasons, …","基于这些原因……"]];
+const ideas=[{"id":1,"theme":"Education","title":"Online learning","point":"Online learning makes education more flexible and accessible.","why":"Students can study at a suitable time, review recorded lessons and avoid travelling to campus.","example":"A full-time employee can complete an online qualification after work without leaving their job.","sentence":"Online learning allows students to study at their own pace and balance education with other responsibilities.","keywords":"flexibility · accessibility · self-paced learning"},{"id":2,"theme":"Education","title":"Practical skills","point":"Practical training prepares students for real workplace tasks.","why":"Projects and work placements help learners apply knowledge instead of only memorising theories.","example":"Engineering students can complete a design project and practise solving real problems before graduation.","sentence":"Practical training enables students to apply theoretical knowledge to real-life situations.","keywords":"practical skills · application · employability"},{"id":3,"theme":"Education","title":"Examinations","point":"Examinations provide a structured way to assess academic progress.","why":"Tests can show whether students understand key concepts and help teachers identify learning gaps.","example":"A short mathematics test can show a teacher which topics need to be explained again.","sentence":"Regular assessments can help teachers identify students' strengths and areas for improvement.","keywords":"assessment · progress · learning outcomes"},{"id":4,"theme":"Education","title":"Group projects","point":"Group projects develop communication and teamwork skills.","why":"Students share responsibilities, listen to different opinions and solve problems together.","example":"For a presentation, students can divide research tasks and combine their findings into one report.","sentence":"Collaborative projects encourage students to exchange ideas and develop essential teamwork skills.","keywords":"collaboration · communication · problem-solving"},{"id":5,"theme":"Education","title":"Lifelong learning","point":"Continuous learning helps people adapt to changes in the job market.","why":"Technology and workplace requirements change, so workers need to update their knowledge and skills.","example":"An office worker may take a digital skills course when their organisation introduces new software.","sentence":"Lifelong learning enables individuals to remain adaptable in a rapidly changing society.","keywords":"adaptability · upskilling · career development"},{"id":6,"theme":"Education","title":"Early childhood education","point":"Early education builds a strong foundation for later development.","why":"Play, language activities and social interaction help children develop communication and learning skills.","example":"Shared reading at preschool can help children build vocabulary before starting primary school.","sentence":"High-quality early education can provide children with a solid foundation for future learning.","keywords":"early development · foundation · language skills"},{"id":7,"theme":"Education","title":"University costs","point":"High tuition fees can prevent capable students from accessing higher education.","why":"Students from low-income families may struggle to cover tuition and living expenses.","example":"A student may need to work long hours to pay rent, leaving less time for study.","sentence":"Affordable higher education can create more equal opportunities for students from different backgrounds.","keywords":"tuition fees · affordability · equal opportunity"},{"id":8,"theme":"Education","title":"Teacher feedback","point":"Constructive feedback helps students understand how to improve.","why":"Specific comments show learners what they have done well and what they should change next time.","example":"A teacher can explain how to organise an essay more logically before the next assignment.","sentence":"Timely feedback can improve students' confidence and academic performance.","keywords":"feedback · guidance · improvement"},{"id":9,"theme":"Technology","title":"Artificial intelligence","point":"AI can improve efficiency in routine tasks.","why":"Software can process large amounts of information quickly and support human decision-making.","example":"An office team can use an AI tool to organise meeting notes before checking them for accuracy.","sentence":"AI can save time for tasks that require human judgement and communication.","keywords":"efficiency · automation · decision-making"},{"id":10,"theme":"Technology","title":"Automation","point":"Automation can reduce repetitive work.","why":"Machines and software can perform predictable tasks consistently.","example":"An automated system can sort warehouse items while staff focus on quality checks.","sentence":"Automation may improve productivity, although workers need opportunities to retrain.","keywords":"repetitive tasks · productivity · retraining"},{"id":11,"theme":"Technology","title":"Social media","point":"Social media makes communication easier across distance.","why":"People can share updates and maintain relationships when they live in different places.","example":"Relatives in different countries can keep in touch through video calls and group messages.","sentence":"Social media can support social connection when users manage their screen time.","keywords":"social connection · communication · screen time"},{"id":12,"theme":"Technology","title":"Data privacy","point":"Personal data needs strong protection.","why":"Online services collect information that could be misused if security is weak.","example":"A data breach may expose customers' contact details and financial information.","sentence":"Clear rules and secure systems can build public trust in digital services.","keywords":"privacy · data protection · trust"},{"id":13,"theme":"Technology","title":"Digital divide","point":"Unequal access to technology can increase social inequality.","why":"People without reliable devices or internet access may miss education and employment opportunities.","example":"A student in a remote area may struggle to join an online class because of a weak connection.","sentence":"Affordable internet and public facilities can help reduce the digital divide.","keywords":"digital divide · connectivity · access"},{"id":14,"theme":"Technology","title":"Remote communication","point":"Digital tools support communication between remote teams.","why":"Video meetings and shared documents allow colleagues to coordinate from different locations.","example":"A project team can review a document together without being in the same office.","sentence":"Digital communication can make flexible work arrangements more practical.","keywords":"remote collaboration · coordination · flexibility"},{"id":15,"theme":"Technology","title":"Online misinformation","point":"False information can spread quickly online.","why":"Users may share dramatic posts without checking whether they are accurate.","example":"An inaccurate health post can lead readers to make poor decisions.","sentence":"Media literacy and source checking can reduce the impact of misinformation.","keywords":"misinformation · credibility · media literacy"},{"id":16,"theme":"Technology","title":"Medical technology","point":"Medical technology can support earlier diagnosis and treatment.","why":"Modern equipment helps health professionals collect more detailed information.","example":"A scan can help a doctor investigate symptoms before choosing a treatment plan.","sentence":"Medical technology can support better clinical decisions and patient care.","keywords":"diagnosis · treatment · patient care"},{"id":17,"theme":"Society","title":"Environmental responsibility","point":"Environmental protection requires action from individuals, businesses and governments.","why":"Personal habits matter, but large-scale policies and industrial changes can have a wider impact.","example":"Households can recycle waste while local authorities improve collection systems and companies reduce packaging.","sentence":"Shared responsibility can make environmental protection more effective.","keywords":"sustainability · emissions · shared responsibility"},{"id":18,"theme":"Society","title":"Public transport","point":"Reliable public transport can reduce traffic congestion.","why":"Buses and trains allow many people to travel without using separate cars.","example":"Frequent train services can encourage commuters to leave their cars at home.","sentence":"Public transport investment can reduce congestion and pressure on urban roads.","keywords":"public transport · congestion · commuting"},{"id":19,"theme":"Society","title":"Urban green spaces","point":"Parks improve the quality of urban life.","why":"Green areas provide places for exercise, relaxation and social activities.","example":"Families can use a local park for walking and outdoor play.","sentence":"Accessible green spaces can support physical health and community connection.","keywords":"green space · recreation · community"},{"id":20,"theme":"Society","title":"Public healthcare","point":"Accessible healthcare can improve community wellbeing.","why":"Early advice and treatment may prevent minor health problems from becoming more serious.","example":"Local clinics can provide basic checks for residents who cannot easily travel to major hospitals.","sentence":"Accessible healthcare can support healthier communities and reduce avoidable pressure on hospitals.","keywords":"healthcare access · prevention · wellbeing"},{"id":21,"theme":"Society","title":"Cultural diversity","point":"Cultural diversity can broaden people's perspectives.","why":"People learn to understand different traditions, experiences and ways of thinking.","example":"A diverse team may bring different ideas to a project discussion.","sentence":"Respectful inclusion can improve cooperation and social understanding.","keywords":"diversity · inclusion · mutual understanding"},{"id":22,"theme":"Society","title":"Ageing population","point":"An ageing population increases demand for care services.","why":"Older people may need more health support, accessible transport and suitable housing.","example":"Community home-support services can help older residents live independently.","sentence":"Planning ahead can improve quality of life and reduce pressure on families.","keywords":"ageing population · aged care · independence"},{"id":23,"theme":"Society","title":"Tourism","point":"Tourism can create jobs and support local businesses.","why":"Visitors spend money on accommodation, food, transport and activities.","example":"A regional town may attract visitors to local cultural events and support small businesses.","sentence":"Well-managed tourism can strengthen local economies, although infrastructure and environmental impacts need attention.","keywords":"tourism · local economy · infrastructure"},{"id":24,"theme":"Society","title":"Advertising","point":"Advertising helps consumers learn about products but can encourage unnecessary spending.","why":"Repeated marketing may influence people to buy items they do not need.","example":"Targeted online adverts can encourage impulse purchases.","sentence":"Consumer education can help people make more informed purchasing decisions.","keywords":"advertising · consumer behaviour · impulse buying"},{"id":25,"theme":"Work & Life","title":"Remote work","point":"Remote work offers flexibility and reduces commuting.","why":"Employees can organise some tasks around personal responsibilities and avoid daily travel.","example":"An employee can start work earlier and attend an appointment during an agreed break.","sentence":"Remote work can improve work-life balance when expectations and communication are clear.","keywords":"flexibility · commuting · work-life balance"},{"id":26,"theme":"Work & Life","title":"Office communication","point":"Working on-site can support quick communication.","why":"Colleagues can ask questions directly and resolve small issues without arranging formal meetings.","example":"A team can clarify a task during a short discussion at the office.","sentence":"Face-to-face communication can improve coordination and reduce misunderstandings.","keywords":"face-to-face · coordination · clarification"},{"id":27,"theme":"Work & Life","title":"Salary","point":"Fair pay can attract and retain employees.","why":"People need income to meet living costs, and fair compensation can show that their work is valued.","example":"A transparent pay structure can help staff understand how their contribution is recognised.","sentence":"Fair compensation can support motivation and staff retention.","keywords":"compensation · motivation · retention"},{"id":28,"theme":"Work & Life","title":"Job satisfaction","point":"Job satisfaction can improve commitment at work.","why":"Employees are more likely to contribute when they feel respected and find their tasks meaningful.","example":"Regular feedback and development opportunities can make staff feel valued.","sentence":"A supportive workplace can improve performance and reduce staff turnover.","keywords":"job satisfaction · commitment · turnover"},{"id":29,"theme":"Work & Life","title":"Professional development","point":"Training helps employees keep their skills current.","why":"Workplaces change, and staff may need new knowledge to perform tasks effectively.","example":"A company can provide software training when it introduces a new system.","sentence":"Professional development can improve performance and career progression.","keywords":"professional development · training · career progression"},{"id":30,"theme":"Work & Life","title":"Teamwork","point":"Teamwork allows people to combine different strengths.","why":"Members can share knowledge and divide complex tasks according to their skills.","example":"A project team may assign research, design and communication tasks to different people.","sentence":"Effective teamwork can improve the quality and efficiency of the final work.","keywords":"teamwork · shared responsibility · efficiency"},{"id":31,"theme":"Work & Life","title":"Work-life balance","point":"A healthy work-life balance supports family and social relationships.","why":"If people have no time outside work, stress may increase and relationships may suffer.","example":"Predictable working hours allow parents to plan time with their children.","sentence":"Flexible arrangements can support wellbeing and sustained performance.","keywords":"work-life balance · stress · relationships"},{"id":32,"theme":"Work & Life","title":"Self-employment","point":"Self-employment offers independence but also involves financial uncertainty.","why":"Self-employed people can make their own decisions, but they are responsible for finding clients and managing income.","example":"A freelance designer can choose projects but may have an irregular monthly income.","sentence":"Self-employment suits people who value autonomy and can manage financial risk.","keywords":"autonomy · financial uncertainty · responsibility"}];
+const questions=[{"id":1,"theme":"Education","question":"Some people believe university education should be free for everyone. To what extent do you agree or disagree?","type":"Opinion","stance":"倾向同意公共资助，但可强调公平资助与资源限制。","body1":"Body 1：免费或低学费能减少经济门槛，让有能力的学生获得机会。","body2":"Body 2：高等教育需要大量公共资金，可通过助学金、贷款和针对性资助平衡。","ideas":"University costs · equal opportunity"},{"id":2,"theme":"Education","question":"Schools should focus more on practical skills than academic subjects. Discuss both views and give your opinion.","type":"Discuss both views","stance":"认为理论与实践都重要，课程应保持平衡。","body1":"Body 1：学术知识建立理论基础，帮助学生理解复杂概念。","body2":"Body 2：实践训练提升就业能力；结合项目学习效果更好。","ideas":"Practical skills · group projects"},{"id":3,"theme":"Education","question":"Online learning is becoming more common. Do the advantages outweigh the disadvantages?","type":"Advantages / Disadvantages","stance":"可倾向优点更大，但需承认互动和自律问题。","body1":"Body 1：灵活、节省通勤时间、可重复观看课程。","body2":"Body 2：互动减少且需要自律；教师反馈和线上讨论可缓解。","ideas":"Online learning · teacher feedback"},{"id":4,"theme":"Education","question":"What are the benefits of encouraging children to read books from an early age?","type":"Two-part / Benefits","stance":"聚焦语言发展和学习习惯。","body1":"Body 1：阅读增加词汇量和理解能力。","body2":"Body 2：亲子阅读培养专注力和终身学习兴趣。","ideas":"Early childhood education · lifelong learning"},{"id":5,"theme":"Education","question":"Some people think examinations are the best way to assess students. Others prefer continuous assessment. Discuss both views.","type":"Discuss both views","stance":"认为考试和持续评估结合更全面。","body1":"Body 1：考试标准统一、便于比较知识掌握情况。","body2":"Body 2：项目和平时作业反映持续表现、合作与实践能力。","ideas":"Examinations · group projects"},{"id":6,"theme":"Education","question":"Many university students choose to study away from their home country. Do the advantages outweigh the disadvantages?","type":"Advantages / Disadvantages","stance":"可倾向优点更大，尤其是独立性与跨文化能力。","body1":"Body 1：接触不同教育方式、文化和国际机会。","body2":"Body 2：费用高、远离家庭；奖学金和线上联系可减轻困难。","ideas":"Cultural diversity · university costs"},{"id":7,"theme":"Education","question":"Should schools spend more time teaching arts and sports rather than traditional academic subjects?","type":"Opinion / Choice","stance":"建议课程平衡，不必二选一。","body1":"Body 1：艺术和体育促进创造力、健康及团队合作。","body2":"Body 2：学术科目仍是基础；合理课表可兼顾两者。","ideas":"Physical education · group projects"},{"id":8,"theme":"Education","question":"What can governments do to improve the quality of education in rural areas?","type":"Recommendation / Solutions","stance":"建议改善师资、网络和学习资源。","body1":"Body 1：为偏远地区提供教师培训、补贴和职业支持。","body2":"Body 2：投资网络、设备和远程教学资源。","ideas":"Digital divide · teacher feedback"},{"id":9,"theme":"Education","question":"Some people believe homework should be given every day, while others think children need more free time. Discuss both views.","type":"Discuss both views","stance":"支持适量、有质量的作业。","body1":"Body 1：适量练习能巩固课堂知识并发现薄弱点。","body2":"Body 2：过量作业挤占休息和家庭时间；应重质量而非数量。","ideas":"Examinations · work-life balance"},{"id":10,"theme":"Education","question":"Is it better for students to work individually or in groups on school projects?","type":"Choice / Opinion","stance":"倾向小组合作，但个人责任要清楚。","body1":"Body 1：小组合作能交流观点、分工解决复杂任务。","body2":"Body 2：个人任务能检验独立能力；清晰分工避免搭便车。","ideas":"Group projects · practical skills"},{"id":11,"theme":"Technology","question":"Artificial intelligence will have a positive impact on society. To what extent do you agree or disagree?","type":"Opinion","stance":"倾向同意，但强调监管和技能转型。","body1":"Body 1：AI提升效率，协助处理重复和信息密集型工作。","body2":"Body 2：可能替代部分岗位，因此需要培训、监管和人类监督。","ideas":"Artificial intelligence · automation"},{"id":12,"theme":"Technology","question":"Social media has changed the way people communicate. Do the advantages outweigh the disadvantages?","type":"Advantages / Disadvantages","stance":"可倾向优点更大，但强调谨慎使用。","body1":"Body 1：跨距离联系、快速分享信息和建立社群。","body2":"Body 2：隐私、错误信息和过度使用；媒体素养可降低风险。","ideas":"Social media · data privacy"},{"id":13,"theme":"Technology","question":"What problems can excessive use of technology cause, and how can these problems be addressed?","type":"Problems / Solutions","stance":"问题写健康与面对面交流；方案写边界和教育。","body1":"Body 1：久坐、睡眠受影响，面对面交流减少。","body2":"Body 2：设定屏幕时间、学校和家庭培养数字健康习惯。","ideas":"Screen time · online communication"},{"id":14,"theme":"Technology","question":"Some people believe technology makes people's lives more complicated rather than easier. Do you agree?","type":"Opinion","stance":"倾向不同意：便利明显，但数字负担确实存在。","body1":"Body 1：线上服务节省时间、提高工作和生活效率。","body2":"Body 2：信息过载和隐私风险可通过数字技能与规则管理。","ideas":"Digital skills · data privacy"},{"id":15,"theme":"Technology","question":"Should governments invest more money in scientific research and technological development?","type":"Opinion / Recommendation","stance":"倾向支持，尤其公共健康、能源和基础设施领域。","body1":"Body 1：研究推动创新，解决公共问题并提高生产力。","body2":"Body 2：公共投资可支持长期项目，但应透明评估成果。","ideas":"Innovation · medical technology"},{"id":16,"theme":"Technology","question":"Do the advantages of online shopping outweigh its disadvantages?","type":"Advantages / Disadvantages","stance":"可倾向优点更大，尤其便利与选择。","body1":"Body 1：消费者能比较价格、节省出行时间并获得更多选择。","body2":"Body 2：商品质量不确定、配送包装增加；评价和监管可缓解。","ideas":"Online shopping · environmental responsibility"},{"id":17,"theme":"Technology","question":"Some people think children should be allowed to use smartphones at school. Discuss both views and give your opinion.","type":"Discuss both views","stance":"支持有限、受监督的教育用途，不支持无限制使用。","body1":"Body 1：手机可用于查资料、学习应用和紧急联系。","body2":"Body 2：容易分心、网络安全风险；学校应制定清晰规则。","ideas":"Digital learning · data privacy"},{"id":18,"theme":"Technology","question":"What are the main risks of sharing personal information online, and how can people protect themselves?","type":"Two-part / Problems & Solutions","stance":"分别回答风险和个人防护。","body1":"Body 1：诈骗、身份盗用和隐私泄露。","body2":"Body 2：强密码、多重验证、谨慎分享和识别钓鱼信息。","ideas":"Data privacy · cybersecurity"},{"id":19,"theme":"Technology","question":"Automation may cause unemployment in the future. What are the causes and what measures can be taken?","type":"Causes / Solutions","stance":"原因是自动化替代重复任务；方案是再培训和转岗支持。","body1":"Body 1：企业为效率和成本采用自动化，部分岗位需求下降。","body2":"Body 2：政府和企业提供职业培训、终身学习和转岗机会。","ideas":"Automation · lifelong learning"},{"id":20,"theme":"Technology","question":"Do you think face-to-face communication is more effective than online communication?","type":"Choice / Opinion","stance":"认为面对面更适合复杂沟通，线上更高效于远距离协作。","body1":"Body 1：面对面能读懂语气和肢体语言，减少误解。","body2":"Body 2：线上沟通节省时间并支持远程团队；按任务选择方式。","ideas":"Remote communication · teamwork"},{"id":21,"theme":"Society","question":"Environmental protection is the responsibility of individuals rather than governments. To what extent do you agree?","type":"Opinion","stance":"不同意“只由个人负责”；需要共同责任。","body1":"Body 1：个人节能、减少浪费和回收能形成集体影响。","body2":"Body 2：政府制定标准、投资基础设施，企业改变生产方式。","ideas":"Environmental responsibility · public transport"},{"id":22,"theme":"Society","question":"Governments should invest more in public transport than in building new roads. Do you agree or disagree?","type":"Opinion / Choice","stance":"倾向支持公共交通，特别是人口密集地区。","body1":"Body 1：公交和铁路可运送更多人，缓解拥堵。","body2":"Body 2：道路仍服务偏远地区和物流；投资应基于地区需求。","ideas":"Public transport · urban green spaces"},{"id":23,"theme":"Society","question":"What are the main causes of traffic congestion, and what measures can reduce it?","type":"Causes / Solutions","stance":"原因写私家车依赖和城市规划；方案写公交与出行管理。","body1":"Body 1：人口集中、公共交通不足和高峰出行重叠。","body2":"Body 2：提升公交频率、改善步行骑行环境和灵活通勤。","ideas":"Public transport · work-life balance"},{"id":24,"theme":"Society","question":"Some people believe tourism benefits a country, while others think it causes problems. Discuss both views.","type":"Discuss both views","stance":"承认经济收益，同时强调可持续管理。","body1":"Body 1：游客消费支持就业、酒店、餐饮和地方企业。","body2":"Body 2：过度旅游带来拥挤、垃圾和生态压力；需管理游客量。","ideas":"Tourism · environmental responsibility"},{"id":25,"theme":"Society","question":"What problems are caused by an ageing population, and how can governments respond?","type":"Problems / Solutions","stance":"问题是护理需求和劳动力压力；方案是社区照护和服务规划。","body1":"Body 1：医疗、养老和无障碍住房需求增加。","body2":"Body 2：投资社区照护、预防医疗和灵活退休支持。","ideas":"Ageing population · public healthcare"},{"id":26,"theme":"Society","question":"Do the advantages of living in a large city outweigh the disadvantages?","type":"Advantages / Disadvantages","stance":"可倾向优点更大，若就业和服务可及。","body1":"Body 1：工作、教育、医疗和文化设施选择更多。","body2":"Body 2：房价、拥堵和污染；规划和公共交通可改善。","ideas":"Public transport · urban green spaces"},{"id":27,"theme":"Society","question":"What can be done to improve public health in modern society?","type":"Recommendation / Solutions","stance":"从预防、教育和可及服务提出措施。","body1":"Body 1：学校和社区开展营养、运动和健康教育。","body2":"Body 2：改善基层医疗和早期筛查服务。","ideas":"Public healthcare · healthy lifestyles"},{"id":28,"theme":"Society","question":"Some people think cultural diversity makes society stronger, while others believe it creates conflict. Discuss both views.","type":"Discuss both views","stance":"倾向认为多元有益，前提是平等和相互尊重。","body1":"Body 1：不同经验带来创新、语言能力和更广阔视角。","body2":"Body 2：语言和价值差异可能造成误解；包容政策和交流可缓解。","ideas":"Cultural diversity · community facilities"},{"id":29,"theme":"Society","question":"Advertising encourages people to buy things they do not need. To what extent do you agree?","type":"Opinion","stance":"部分同意：广告提供信息，也可能诱导消费。","body1":"Body 1：广告帮助消费者了解新产品和价格选择。","body2":"Body 2：精准营销和冲动购买增加不必要支出；需提升媒介素养。","ideas":"Advertising · digital skills"},{"id":30,"theme":"Society","question":"Should governments spend more money on protecting animals and natural habitats?","type":"Opinion / Recommendation","stance":"倾向支持，理由是生态平衡和公共利益。","body1":"Body 1：栖息地保护有助于维护生物多样性。","body2":"Body 2：政府法规和保护区可协调企业活动与生态保护。","ideas":"Animal welfare · environmental responsibility"},{"id":31,"theme":"Work & Life","question":"Employees should be allowed to work from home whenever possible. To what extent do you agree?","type":"Opinion","stance":"倾向支持灵活安排，但需岗位适配和明确绩效目标。","body1":"Body 1：减少通勤、提高时间自主性和工作生活平衡。","body2":"Body 2：沟通与团队协作可能受影响；定期会议和清晰目标可改善。","ideas":"Remote work · work-life balance"},{"id":32,"theme":"Work & Life","question":"Some people think salary is the most important factor when choosing a job. Discuss both views and give your opinion.","type":"Discuss both views","stance":"认为薪资重要，但工作满意度、发展和稳定性也重要。","body1":"Body 1：薪资保障生活、体现劳动价值并影响留任。","body2":"Body 2：工作环境、发展机会和意义影响长期满意度。","ideas":"Salary · job satisfaction"},{"id":33,"theme":"Work & Life","question":"What are the advantages and disadvantages of being self-employed?","type":"Advantages / Disadvantages","stance":"平衡分析自主性与收入不稳定。","body1":"Body 1：自主安排时间、选择客户和项目。","body2":"Body 2：收入波动、缺乏带薪假期并承担经营责任。","ideas":"Self-employment · flexible hours"},{"id":34,"theme":"Work & Life","question":"What factors contribute to job satisfaction, and why is it important?","type":"Two-part Question","stance":"第一段因素，第二段影响。","body1":"Body 1：公平薪酬、尊重、发展机会和合理工作量。","body2":"Body 2：提高投入和留任率，降低压力及人员流失。","ideas":"Job satisfaction · professional development"},{"id":35,"theme":"Work & Life","question":"Some people prefer working in a team, while others prefer working independently. Discuss both views.","type":"Discuss both views","stance":"认为任务性质决定方式，复杂项目适合协作。","body1":"Body 1：团队能整合技能、分享知识和互相检查。","body2":"Body 2：独立工作能提高专注和责任感；需按任务选择。","ideas":"Teamwork · performance management"},{"id":36,"theme":"Work & Life","question":"Should companies provide more training opportunities for their employees?","type":"Opinion / Recommendation","stance":"支持持续培训，强调生产力和员工发展。","body1":"Body 1：培训提高技能、减少错误并适应新技术。","body2":"Body 2：职业发展提升满意度和留任率。","ideas":"Professional development · lifelong learning"},{"id":37,"theme":"Work & Life","question":"Long working hours have a negative impact on individuals and society. Do you agree or disagree?","type":"Opinion","stance":"倾向同意，重点写健康和家庭关系。","body1":"Body 1：长工时增加疲劳、压力和健康风险。","body2":"Body 2：减少家庭时间和社区参与；合理工时可改善持续表现。","ideas":"Work-life balance · rest breaks"},{"id":38,"theme":"Work & Life","question":"What are the causes of stress in the workplace, and how can employers reduce it?","type":"Causes / Solutions","stance":"原因写工作量、角色不清；方案写支持和合理安排。","body1":"Body 1：工作量过大、期限紧、缺少控制感和沟通。","body2":"Body 2：合理分配任务、明确职责、提供支持和弹性安排。","ideas":"Work-life balance · management feedback"},{"id":39,"theme":"Work & Life","question":"Is it better to change jobs frequently or remain with one employer for a long time?","type":"Choice / Opinion","stance":"没有绝对答案；可支持有规划的职业流动。","body1":"Body 1：换工作能拓展技能、薪资和经验。","body2":"Body 2：长期任职能积累专业知识、稳定关系和晋升机会。","ideas":"Career change · job security"},{"id":40,"theme":"Work & Life","question":"Some people believe managers should monitor employees closely to ensure productivity. Do you agree?","type":"Opinion","stance":"不支持过度监控，主张目标清晰和适度问责。","body1":"Body 1：明确目标和定期反馈可以保证质量与责任。","body2":"Body 2：过度监控损害信任和自主性；应以成果而非在岗时间评估。","ideas":"Performance management · trust-based leadership"}];
+const $=id=>document.getElementById(id);
+let activeTemplate=0,ideaTheme="全部",questionTheme="全部";
+const themes=["全部","Education","Technology","Society","Work & Life"];
+const cn={Education:"教育",Technology:"科技",Society:"社会", "Work & Life":"工作与生活"};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===name));window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>alert("已复制")).catch(()=>alert("复制失败，请长按选择文字"));}else alert("请长按选择文字复制");}
+function renderTemplateTabs(){
+ $("templateTabs").innerHTML=templates.map((t,i)=>'<button class="'+(i===activeTemplate?'active':'')+'" data-ti="'+i+'">'+(i+1)+'. '+esc(t.name)+'</button>').join("");
+ $("templateTabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{activeTemplate=Number(b.dataset.ti);renderTemplateTabs();renderTemplate();}));
+}
+function renderTemplate(){
+ const t=templates[activeTemplate];
+ $("templateView").innerHTML='<article class="card"><span class="tag">'+esc(t.en)+'</span><h2>'+esc(t.name)+'</h2><div class="label">HOW TO RECOGNISE · 如何识别</div><div class="en">'+esc(t.recognise)+'</div><div class="label">CORE LOGIC · 核心思路</div><div class="zh">'+esc(t.summary)+'</div>'+t.sections.map(s=>'<div class="label">'+esc(s[0])+'</div><div class="en">'+esc(s[1])+'</div><div class="zh">'+esc(s[2])+'</div>').join("")+'<div class="section-title">常见变体</div>'+t.variants.map(v=>'<div class="item"><h3>'+esc(v[0])+'</h3><div class="en">'+esc(v[1])+'</div><div class="zh">'+esc(v[2])+'</div></div>').join("")+'<div class="actions"><button class="btn dark" id="copyTemplate">复制本类模板</button></div></article>';
+ $("copyTemplate").onclick=()=>copyText(t.name+"\n"+t.recognise+"\n"+t.sections.map(s=>s[0]+"\n"+s[1]).join("\n\n")+"\n\n"+t.variants.map(v=>v[0]+"\n"+v[1]).join("\n\n"));
+}
+function renderSentences(){$("sentenceList").innerHTML=sentences.map(s=>'<div class="item"><h3>'+esc(s[0])+'</h3><div class="en">'+esc(s[1])+'</div><div class="zh">'+esc(s[2])+'</div></div>').join("");}
+function renderIdeaFilters(){$("ideaFilters").innerHTML=themes.map(t=>'<button class="'+(ideaTheme===t?'active':'')+'" data-theme="'+esc(t)+'">'+(cn[t]||t)+'</button>').join("");$("ideaFilters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ideaTheme=b.dataset.theme;renderIdeas();}));}
+function renderIdeas(){
+ renderIdeaFilters();const q=$("ideaSearch").value.trim().toLowerCase();
+ const filtered=ideas.filter(x=>(ideaTheme==="全部"||x.theme===ideaTheme)&&(!q||[x.theme,x.title,x.point,x.why,x.example,x.sentence,x.keywords].join(" ").toLowerCase().includes(q)));
+ $("ideaCount").textContent="显示 "+filtered.length+" / "+ideas.length+" 条素材";
+ $("ideaList").innerHTML=filtered.length?filtered.map(x=>'<article class="item"><span class="tag">'+esc(cn[x.theme])+'</span><h3>'+esc(x.id)+'. '+esc(x.title)+'</h3><div class="label">POINT · 观点</div><p>'+esc(x.point)+'</p><div class="label">WHY · 解释</div><p>'+esc(x.why)+'</p><div class="label">EXAMPLE · 例子</div><p>'+esc(x.example)+'</p><div class="label">REUSABLE SENTENCE · 可背句子</div><div class="en">'+esc(x.sentence)+'</div><div class="zh">'+esc(x.keywords)+'</div><div class="actions"><button class="btn" data-copyidea="'+x.id+'">复制英文句子</button></div></article>').join(""):'<div class="empty">没有找到相关素材。</div>';
+ $("ideaList").querySelectorAll("[data-copyidea]").forEach(b=>b.addEventListener("click",()=>{const x=ideas.find(x=>x.id===Number(b.dataset.copyidea));copyText(x.sentence);}));
+}
+function renderQuestionFilters(){$("questionFilters").innerHTML=themes.map(t=>'<button class="'+(questionTheme===t?'active':'')+'" data-qtheme="'+esc(t)+'">'+(cn[t]||t)+'</button>').join("");$("questionFilters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{questionTheme=b.dataset.qtheme;renderQuestions();}));}
+function renderQuestions(){
+ renderQuestionFilters();const q=$("questionSearch").value.trim().toLowerCase();
+ const filtered=questions.filter(x=>(questionTheme==="全部"||x.theme===questionTheme)&&(!q||[x.theme,x.question,x.type,x.stance,x.body1,x.body2,x.ideas].join(" ").toLowerCase().includes(q)));
+ $("questionCount").textContent="显示 "+filtered.length+" / "+questions.length+" 道题";
+ $("questionList").innerHTML=filtered.length?filtered.map(x=>'<article class="item"><div><span class="tag">'+esc(cn[x.theme])+'</span><span class="tag">'+esc(x.type)+'</span></div><div class="question">'+esc(x.id)+'. '+esc(x.question)+'</div><div class="label">SUGGESTED POSITION · 立场建议</div><p>'+esc(x.stance)+'</p><div class="label">BODY 1 · 主体段一</div><p class="outline">'+esc(x.body1)+'</p><div class="label">BODY 2 · 主体段二</div><p class="outline">'+esc(x.body2)+'</p><div class="label">IDEA BANK · 可调用素材</div><p class="muted">'+esc(x.ideas)+'</p><div class="actions"><button class="btn" data-copyq="'+x.id+'">复制题目和思路</button></div></article>').join(""):'<div class="empty">没有找到相关题目。</div>';
+ $("questionList").querySelectorAll("[data-copyq]").forEach(b=>b.addEventListener("click",()=>{const x=questions.find(x=>x.id===Number(b.dataset.copyq));copyText(x.question+"\n题型："+x.type+"\n立场："+x.stance+"\n主体段一："+x.body1+"\n主体段二："+x.body2+"\n素材："+x.ideas);}));
+}
+$("ideaSearch").addEventListener("input",renderIdeas);
+$("questionSearch").addEventListener("input",renderQuestions);
+renderTemplateTabs();renderTemplate();renderSentences();renderIdeas();renderQuestions();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body></html>
