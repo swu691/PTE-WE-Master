@@ -1,26 +1,19 @@
-# PTE WE Master
+# PTE WE Pocket
 
-A small mobile-first PWA for daily PTE Academic Write Essay practice.
+A mobile-first pocket reference for PTE Write Essay.
 
-## Features
-- One daily essay prompt, with a small rotating prompt bank
-- 20-minute timer
-- 200–300 word counter
-- Four-paragraph writing framework and sentence starters
-- Automatic local draft saving
-- Local practice history
-- Copy-ready prompt to request detailed feedback in ChatGPT
-- Offline app shell after the first successful load
+## Three sections
+1. **Templates & sentence patterns** — three study frameworks: opinion/choice/recommendation; discuss-both-views and advantages/disadvantages; causes/problems/solutions/two-part questions.
+2. **Theme idea bank** — 32 reusable idea cards across Education, Technology, Society, and Work & Life. Each card includes a point, explanation, example, and reusable English sentence.
+3. **Question bank & outlines** — 40 curated practice-style prompts, each with a suggested position and two body-paragraph directions.
+
+This is a curated learning bank, not an official or exhaustive Pearson question list. Actual prompts and third-party prediction lists can change.
 
 ## Deploy
-This repository uses GitHub Actions to deploy the static site to GitHub Pages. The public app URL is:
-
+GitHub Actions deploys the static PWA to GitHub Pages:
 https://swu691.github.io/PTE-WE-Master/
 
-## Install on iPhone
-1. Open the app URL in Safari.
-2. Tap Share.
-3. Choose Add to Home Screen.
-4. Tap Add.
+## iPhone
+Open the URL in Safari → Share → Add to Home Screen.
 
-Writing drafts and history are stored in the browser's local storage on that device. Clearing Safari website data will clear those records.
+The app is a read-and-review pocket reference. It does not include an in-app essay editor, timer, or error notebook.
