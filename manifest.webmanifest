@@ -1,0 +1,15 @@
+{
+  "name": "PTE WE Master",
+  "short_name": "PTE WE",
+  "description": "Daily PTE Write Essay practice with a timer and private local writing journal.",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f4",
+  "theme_color": "#f6f7f4",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
