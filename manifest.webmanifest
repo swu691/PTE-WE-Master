@@ -1,14 +1,14 @@
 {
-  "name": "PTE WE Master",
+  "name": "PTE WE Pocket",
   "short_name": "PTE WE",
-  "description": "Daily PTE Write Essay practice with a timer and private local writing journal.",
+  "description": "A pocket reference for PTE Write Essay templates, theme ideas and question outlines.",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f7f4",
-  "theme_color": "#f6f7f4",
+  "background_color": "#f5f7f4",
+  "theme_color": "#f5f7f4",
   "icons": [
     { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
